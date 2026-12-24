@@ -10,12 +10,23 @@ di
 Lokasi        ← "Tempat" bila kolom lokasi kosong
 ```
 
+Baris tambahan, misalnya jabatan, cukup ditulis di kolom Nama setelah tanda `\` (atau Alt+Enter di dalam sel Excel):
+
+```
+Bapak Dr. Hendra Wijaya\Kepala Dinas Pendidikan | Bogor
+
+→  Bapak Dr. Hendra Wijaya      (tebal)
+   Kepala Dinas Pendidikan      (lebih kecil, bisa diatur "sama seperti nama")
+   di
+   Bogor
+```
+
 ## Fitur
 
 - Unduh format Excel (`Nama`, `Lokasi`), isi, lalu unggah kembali (.xlsx, .xls, .csv)
-- Input atau edit manual: satu nama per baris, lokasi setelah `|` (bisa juga tempel dua kolom dari Excel)
+- Input atau edit manual: satu nama per baris, lokasi setelah `|` (bisa juga tempel dua kolom dari Excel), `\` untuk pindah baris di dalam label
 - Pratinjau per lembar yang sama persis dengan PDF
-- Nama panjang otomatis dipecah jadi 2 baris dan diperkecil agar muat
+- Teks panjang otomatis dipecah jadi 2 baris dan diperkecil agar muat
 - Ukuran kertas, margin, jarak antar label, dan kalibrasi geser printer bisa diatur (tersimpan di browser)
 - Mulai cetak dari label ke-N, untuk lembar yang sebagian sudah terpakai
 - PDF uji cetak dengan garis tepi label

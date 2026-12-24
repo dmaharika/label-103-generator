@@ -1,7 +1,11 @@
 // SheetJS cukup besar, jadi baru dimuat saat file Excel dipakai.
 const loadXlsx = () => import('xlsx')
 
+/** Tanda pindah baris di dalam label, mis. `Bapak Ahmad\Kepala Dinas`. */
+export const LINE_BREAK = '\\'
+
 export interface Guest {
+  /** Boleh berisi LINE_BREAK untuk baris tambahan (mis. jabatan). */
   name: string
   /** Kosong berarti memakai lokasi default ("Tempat"). */
   location: string
@@ -12,7 +16,13 @@ const LOCATION_HEADER = /^(lokasi|tempat|alamat|kota|di)\b/i
 
 function cellText(value: unknown): string {
   if (value === null || value === undefined) return ''
-  return String(value).replace(/\s+/g, ' ').trim()
+  return (
+    String(value)
+      // Alt+Enter di dalam sel Excel = pindah baris di label.
+      .replace(/\s*[\r\n]+\s*/g, LINE_BREAK)
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
 }
 
 /**
@@ -90,15 +100,18 @@ export async function downloadTemplate(): Promise<void> {
     ['1. Isi daftar tamu di sheet "Daftar Tamu", mulai baris ke-2. Jangan ubah judul kolom.'],
     ['2. Kolom Nama wajib diisi. Baris dengan Nama kosong akan dilewati.'],
     ['3. Kolom Lokasi boleh kosong: label akan otomatis berisi "Tempat".'],
-    ['4. Simpan file, lalu unggah kembali di aplikasi.'],
+    ['4. Untuk baris tambahan (mis. jabatan), ketik tanda \\ atau tekan Alt+Enter di dalam sel.'],
+    ['5. Simpan file, lalu unggah kembali di aplikasi.'],
     [],
     ['Contoh pengisian:'],
     ['Nama', 'Lokasi'],
     ['Bapak Ahmad Fauzi & Keluarga', 'Bandung'],
     ['Ibu Siti Rahmawati', ''],
     ['Sdr. Budi Santoso', 'Jl. Melati No. 5, Bekasi'],
+    ['Bapak Dr. Hendra Wijaya\\Kepala Dinas Pendidikan', 'Bogor'],
     [],
-    ['Hasil label baris ke-2 contoh:', 'Ibu Siti Rahmawati / di / Tempat'],
+    ['Hasil label contoh ke-2:', 'Ibu Siti Rahmawati / di / Tempat'],
+    ['Hasil label contoh ke-4:', 'Bapak Dr. Hendra Wijaya / Kepala Dinas Pendidikan / di / Bogor'],
   ])
   petunjuk['!cols'] = [{ wch: 45 }, { wch: 35 }]
 

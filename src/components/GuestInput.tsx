@@ -96,17 +96,23 @@ export function GuestInput({ text, onTextChange, guestCount }: {
         </span>
         <textarea
           className="mt-1.5 h-56 w-full resize-y rounded-lg border border-stone-300 px-3 py-2 font-mono text-[13px] leading-relaxed outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-          placeholder={'Bapak Ahmad Fauzi & Keluarga | Bandung\nIbu Siti Rahmawati\nSdr. Budi Santoso | Bekasi'}
+          placeholder={'Bapak Ahmad Fauzi & Keluarga | Bandung\nIbu Siti Rahmawati\nBapak Dr. Hendra Wijaya\\Kepala Dinas Pendidikan | Bogor'}
           value={text}
           onChange={(e) => onTextChange(e.target.value)}
           spellCheck={false}
         />
       </label>
       <div className="mt-1.5 flex items-start justify-between gap-3">
-        <p className="text-xs leading-relaxed text-stone-500">
-          Satu nama per baris. Tulis lokasi setelah tanda <code className="rounded bg-stone-100 px-1">|</code>.
-          Tanpa lokasi, label otomatis berisi <i>"Tempat"</i>. Bisa juga tempel langsung dua kolom dari Excel.
-        </p>
+        <div className="space-y-1 text-xs leading-relaxed text-stone-500">
+          <p>
+            Satu nama per baris. Tulis lokasi setelah tanda <Kbd>|</Kbd>. Tanpa lokasi, label otomatis berisi{' '}
+            <i>"Tempat"</i>. Bisa juga tempel langsung dua kolom dari Excel.
+          </p>
+          <p>
+            Pakai tanda <Kbd>\</Kbd> untuk pindah baris di dalam label, misalnya untuk jabatan:{' '}
+            <Kbd>Bapak Hendra\Kepala Dinas | Bogor</Kbd>. Di Excel bisa juga dengan Alt+Enter di dalam sel.
+          </p>
+        </div>
         {text && (
           <Button variant="ghost" onClick={() => window.confirm('Kosongkan seluruh daftar?') && onTextChange('')}>
             Kosongkan
@@ -115,6 +121,10 @@ export function GuestInput({ text, onTextChange, guestCount }: {
       </div>
     </Card>
   )
+}
+
+function Kbd({ children }: { children: string }) {
+  return <code className="rounded bg-stone-100 px-1 font-mono text-stone-700">{children}</code>
 }
 
 function DownloadIcon() {

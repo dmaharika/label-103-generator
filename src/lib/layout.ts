@@ -1,4 +1,4 @@
-import type { Guest } from './guests'
+import { LINE_BREAK, type Guest } from './guests'
 import { labelsPerSheet, type Settings } from './settings'
 
 export const PT_PER_MM = 72 / 25.4
@@ -90,7 +90,30 @@ function fitText(
   return { block: { lines, sizePt: MIN_FONT_PT, bold }, fits: false }
 }
 
-/** Susun teks satu label (Nama / di / Lokasi) di dalam kotak label. */
+/** Pecah teks di tanda pindah baris; bagian kosong diabaikan. */
+export function splitLines(text: string): string[] {
+  return text
+    .split(LINE_BREAK)
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+/** Sesuaikan beberapa teks sekaligus dengan satu ukuran font yang sama (yang terkecil). */
+function fitGroup(
+  texts: string[],
+  maxSize: number,
+  bold: boolean,
+  maxWidthPt: number,
+  metrics: TextMetrics,
+): { blocks: Block[]; fits: boolean; sizePt: number } {
+  if (texts.length === 0) return { blocks: [], fits: true, sizePt: maxSize }
+  const first = texts.map((t) => fitText(t, maxSize, bold, maxWidthPt, metrics, 2))
+  const size = Math.min(...first.map((f) => f.block.sizePt))
+  const fitted = size === maxSize ? first : texts.map((t) => fitText(t, size, bold, maxWidthPt, metrics, 2))
+  return { blocks: fitted.map((f) => f.block), fits: fitted.every((f) => f.fits), sizePt: size }
+}
+
+/** Susun teks satu label (Nama / [baris tambahan] / di / Lokasi) di dalam kotak label. */
 export function layoutLabelText(
   guest: Guest,
   box: { x: number; y: number; width: number; height: number },
@@ -104,24 +127,34 @@ export function layoutLabelText(
   const maxWidthPt = innerWidth * PT_PER_MM
   const spacing = Math.max(1, t.lineSpacing)
 
-  const name = metrics.sanitize(guest.name)
-  const location = metrics.sanitize(guest.location || t.defaultLocation)
-  const middle = metrics.sanitize(t.middleText)
+  const [name = '', ...extraLines] = splitLines(metrics.sanitize(guest.name))
+  const locationLines = splitLines(metrics.sanitize(guest.location))
+  if (locationLines.length === 0) locationLines.push(metrics.sanitize(t.defaultLocation))
+  const middle = metrics.sanitize(t.middleText).trim()
+  const sameStyle = t.extraLineStyle === 'same'
 
   let blocks: Block[] = []
   let fits = true
 
   // Perkecil semua ukuran bersama-sama sampai tinggi totalnya muat di label.
   for (let scale = 1; scale >= 0.3; scale = Math.round((scale - 0.05) * 100) / 100) {
-    const nameFit = fitText(name, t.nameSize * scale, t.nameBold, maxWidthPt, metrics, 2)
+    // Gaya "sama seperti nama": semua baris nama memakai satu ukuran yang sama.
+    const nameFit = fitGroup(sameStyle ? [name, ...extraLines] : [name], t.nameSize * scale, t.nameBold, maxWidthPt, metrics)
     // Bila nama harus diperkecil, baris lain ikut mengecil sebanding agar tetap seimbang.
-    const ratio = scale * (nameFit.block.sizePt / (t.nameSize * scale))
-    const middleFit = middle
-      ? fitText(middle, Math.max(MIN_FONT_PT, t.middleSize * ratio), false, maxWidthPt, metrics, 1)
-      : null
-    const locationFit = fitText(location, Math.max(MIN_FONT_PT, t.locationSize * ratio), false, maxWidthPt, metrics, 2)
-    blocks = [nameFit.block, ...(middleFit ? [middleFit.block] : []), locationFit.block]
-    fits = nameFit.fits && (middleFit?.fits ?? true) && locationFit.fits
+    const ratio = nameFit.sizePt / t.nameSize
+    const sized = (size: number) => Math.max(MIN_FONT_PT, size * ratio)
+    const extraFit = sameStyle
+      ? null
+      : fitGroup(extraLines, sized(t.extraLineSize), false, maxWidthPt, metrics)
+    const middleFit = middle ? fitText(middle, sized(t.middleSize), false, maxWidthPt, metrics, 1) : null
+    const locationFit = fitGroup(locationLines, sized(t.locationSize), false, maxWidthPt, metrics)
+    blocks = [
+      ...nameFit.blocks,
+      ...(extraFit?.blocks ?? []),
+      ...(middleFit ? [middleFit.block] : []),
+      ...locationFit.blocks,
+    ]
+    fits = nameFit.fits && (extraFit?.fits ?? true) && (middleFit?.fits ?? true) && locationFit.fits
     if (blockHeightMm(blocks, spacing) <= innerHeight) break
   }
 

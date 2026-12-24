@@ -123,8 +123,23 @@ export function TextPanel({ text, onChange }: {
         />
       </div>
 
+      <div className="mb-4">
+        <Segmented
+          label="Baris setelah tanda \ pada nama (mis. jabatan)"
+          value={text.extraLineStyle}
+          onChange={set('extraLineStyle')}
+          options={[
+            { value: 'sub', label: 'Lebih kecil, tidak tebal' },
+            { value: 'same', label: 'Sama seperti nama' },
+          ]}
+        />
+      </div>
+
       <Group title="Ukuran huruf (maksimum)">
         <NumberField label="Nama" value={text.nameSize} onChange={set('nameSize')} min={5} max={40} suffix="pt" />
+        {text.extraLineStyle === 'sub' && (
+          <NumberField label="Baris tambahan" value={text.extraLineSize} onChange={set('extraLineSize')} min={5} max={40} suffix="pt" />
+        )}
         <NumberField label={`Baris "${text.middleText || 'di'}"`} value={text.middleSize} onChange={set('middleSize')} min={5} max={40} suffix="pt" />
         <NumberField label="Lokasi" value={text.locationSize} onChange={set('locationSize')} min={5} max={40} suffix="pt" />
       </Group>
@@ -138,7 +153,7 @@ export function TextPanel({ text, onChange }: {
         Nama dicetak tebal
       </label>
       <p className="-mt-2 mb-4 text-[11px] leading-snug text-stone-400">
-        Nama yang terlalu panjang otomatis dipecah jadi 2 baris dan diperkecil agar muat di label.
+        Teks yang terlalu panjang otomatis dipecah jadi 2 baris dan diperkecil agar muat di label.
       </p>
 
       <Group title="Isi teks">

@@ -21,12 +21,16 @@ export interface PaperSettings {
 
 export type FontFamily = 'sans' | 'serif'
 export type TextAlign = 'center' | 'left'
+/** Gaya baris setelah tanda \ di kolom nama: lebih kecil (mis. jabatan) atau sama seperti nama. */
+export type ExtraLineStyle = 'sub' | 'same'
 
 export interface TextSettings {
   fontFamily: FontFamily
   align: TextAlign
   nameSize: number
   nameBold: boolean
+  extraLineStyle: ExtraLineStyle
+  extraLineSize: number
   middleText: string
   middleSize: number
   locationSize: number
@@ -67,6 +71,8 @@ export const DEFAULT_TEXT: TextSettings = {
   align: 'center',
   nameSize: 12,
   nameBold: true,
+  extraLineStyle: 'sub',
+  extraLineSize: 10,
   middleText: 'di',
   middleSize: 10,
   locationSize: 11,
