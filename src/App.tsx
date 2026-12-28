@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { GuestInput } from './components/GuestInput'
 import { SheetPreview } from './components/Preview'
-import { PaperPanel, TextPanel } from './components/SettingsPanels'
+import { PaperPanel, QrPanel, TextPanel } from './components/SettingsPanels'
 import { Button, Card } from './components/ui'
 import { guestsFromText } from './lib/guests'
 import { layoutPages, type TextMetrics } from './lib/layout'
@@ -53,6 +53,7 @@ export default function App() {
     () => (metrics ? layoutPages(guests, settings, metrics.value, start) : []),
     [guests, settings, metrics, start],
   )
+  const linkCount = useMemo(() => guests.filter((g) => g.link).length, [guests])
   const pageCount = Math.max(1, pages.length)
   const currentPage = Math.min(pageIndex, pageCount - 1)
   const overflowNames = pages.flatMap((p) => p.labels.filter((l) => l.overflow).map((l) => guests[l.guestIndex].name))
@@ -97,6 +98,7 @@ export default function App() {
           <GuestInput text={text} onTextChange={setText} guestCount={guests.length} />
           <PaperPanel paper={settings.paper} onChange={(paper) => setSettings((s) => ({ ...s, paper }))} onTestPrint={downloadTest} />
           <TextPanel text={settings.text} onChange={(t) => setSettings((s) => ({ ...s, text: t }))} />
+          <QrPanel qr={settings.qr} onChange={(qr) => setSettings((s) => ({ ...s, qr }))} linkCount={linkCount} guestCount={guests.length} />
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
@@ -134,7 +136,7 @@ export default function App() {
             )}
           </Card>
 
-          <Card step={4} title="Unduh PDF">
+          <Card step={5} title="Unduh PDF">
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-stone-600">Mulai dari label ke-</span>

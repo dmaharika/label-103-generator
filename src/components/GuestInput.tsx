@@ -44,7 +44,8 @@ export function GuestInput({ text, onTextChange, guestCount }: {
         <div className="rounded-xl bg-stone-50 p-4">
           <p className="text-sm font-medium text-stone-700">Belum punya file?</p>
           <p className="mt-1 text-xs leading-relaxed text-stone-500">
-            Unduh format Excel, salin daftar nama ke kolom <b>Nama</b> dan <b>Lokasi</b>, lalu unggah kembali.
+            Unduh format Excel, salin daftar nama ke kolom <b>Nama</b>, <b>Lokasi</b>, dan <b>Link</b> (opsional),
+            lalu unggah kembali.
           </p>
           <div className="mt-3">
             <Button onClick={() => void downloadTemplate()}>
@@ -96,7 +97,7 @@ export function GuestInput({ text, onTextChange, guestCount }: {
         </span>
         <textarea
           className="mt-1.5 h-56 w-full resize-y rounded-lg border border-stone-300 px-3 py-2 font-mono text-[13px] leading-relaxed outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
-          placeholder={'Bapak Ahmad Fauzi & Keluarga | Bandung\nIbu Siti Rahmawati\nBapak Dr. Hendra Wijaya\\Kepala Dinas Pendidikan | Bogor'}
+          placeholder={'Bapak Ahmad Fauzi & Keluarga | Bandung | https://undangan.example.com/ahmad-siti?to=Ahmad\nIbu Siti Rahmawati\nBapak Dr. Hendra Wijaya\\Kepala Dinas Pendidikan | Bogor'}
           value={text}
           onChange={(e) => onTextChange(e.target.value)}
           spellCheck={false}
@@ -106,7 +107,11 @@ export function GuestInput({ text, onTextChange, guestCount }: {
         <div className="space-y-1 text-xs leading-relaxed text-stone-500">
           <p>
             Satu nama per baris. Tulis lokasi setelah tanda <Kbd>|</Kbd>. Tanpa lokasi, label otomatis berisi{' '}
-            <i>"Tempat"</i>. Bisa juga tempel langsung dua kolom dari Excel.
+            <i>"Tempat"</i>. Bisa juga tempel langsung kolom-kolom dari Excel.
+          </p>
+          <p>
+            Link undangan digital (opsional) ditulis paling akhir: <Kbd>Nama | Lokasi | Link</Kbd>, atau{' '}
+            <Kbd>Nama | Link</Kbd> bila tanpa lokasi. Atur QR code dan teks link di langkah 4.
           </p>
           <p>
             Pakai tanda <Kbd>\</Kbd> untuk pindah baris di dalam label, misalnya untuk jabatan:{' '}

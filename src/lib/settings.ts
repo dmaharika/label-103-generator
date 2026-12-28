@@ -41,9 +41,23 @@ export interface TextSettings {
   lineSpacing: number
 }
 
+export type QrPosition = 'right' | 'left'
+
+/** Hanya berlaku untuk tamu yang punya link. */
+export interface QrSettings {
+  showQr: boolean
+  /** Sisi QR code (mm); diperkecil otomatis bila ruang label tidak cukup. */
+  qrSize: number
+  qrPosition: QrPosition
+  /** Teks link kecil di bagian bawah label, untuk yang tidak bisa memindai QR. */
+  showLinkText: boolean
+  linkTextSize: number
+}
+
 export interface Settings {
   paper: PaperSettings
   text: TextSettings
+  qr: QrSettings
 }
 
 /**
@@ -81,7 +95,15 @@ export const DEFAULT_TEXT: TextSettings = {
   lineSpacing: 1.25,
 }
 
-export const DEFAULT_SETTINGS: Settings = { paper: DEFAULT_PAPER, text: DEFAULT_TEXT }
+export const DEFAULT_QR: QrSettings = {
+  showQr: true,
+  qrSize: 18,
+  qrPosition: 'right',
+  showLinkText: false,
+  linkTextSize: 5.5,
+}
+
+export const DEFAULT_SETTINGS: Settings = { paper: DEFAULT_PAPER, text: DEFAULT_TEXT, qr: DEFAULT_QR }
 
 const STORAGE_KEY = 'label-103-settings-v1'
 
@@ -93,6 +115,7 @@ export function loadSettings(): Settings {
     return {
       paper: { ...DEFAULT_PAPER, ...parsed.paper },
       text: { ...DEFAULT_TEXT, ...parsed.text },
+      qr: { ...DEFAULT_QR, ...parsed.qr },
     }
   } catch {
     return DEFAULT_SETTINGS

@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import {
   DEFAULT_PAPER,
+  DEFAULT_QR,
   DEFAULT_TEXT,
   centeredMargins,
   validatePaper,
   type PaperSettings,
+  type QrSettings,
   type TextSettings,
 } from '../lib/settings'
 import { Button, Card, NumberField, Segmented, TextField } from './ui'
@@ -166,6 +168,95 @@ export function TextPanel({ text, onChange }: {
         <NumberField label="Jarak antar baris" value={text.lineSpacing} onChange={set('lineSpacing')} step={0.05} min={1} max={3} suffix="" />
       </Group>
     </Card>
+  )
+}
+
+export function QrPanel({ qr, onChange, linkCount, guestCount }: {
+  qr: QrSettings
+  onChange: (qr: QrSettings) => void
+  linkCount: number
+  guestCount: number
+}) {
+  const set = <K extends keyof QrSettings>(key: K) => (value: QrSettings[K]) =>
+    onChange({ ...qr, [key]: value })
+
+  return (
+    <Card
+      step={4}
+      title="QR Code & Link (opsional)"
+      actions={
+        <Button variant="ghost" onClick={() => onChange(DEFAULT_QR)}>
+          Reset
+        </Button>
+      }
+    >
+      <p className="mb-4 rounded-lg bg-stone-50 px-3 py-2 text-xs leading-relaxed text-stone-600">
+        Hanya untuk tamu yang punya link undangan digital (kolom <b>Link</b> di Excel, atau{' '}
+        <code className="rounded bg-stone-100 px-1">Nama | Lokasi | Link</code> di daftar).{' '}
+        <b className="tabular-nums">
+          {linkCount} dari {guestCount}
+        </b>{' '}
+        tamu punya link. Tamu tanpa link tetap dicetak seperti biasa.
+      </p>
+
+      <Check label="Cantumkan QR code" checked={qr.showQr} onChange={set('showQr')} />
+      {qr.showQr && (
+        <div className="mt-3 mb-4 ml-6 grid grid-cols-2 gap-3">
+          <NumberField
+            label="Ukuran QR (maksimum)"
+            value={qr.qrSize}
+            onChange={set('qrSize')}
+            min={8}
+            max={30}
+            hint="Disarankan minimal 15 mm agar mudah dipindai"
+          />
+          <Segmented
+            label="Posisi QR"
+            value={qr.qrPosition}
+            onChange={set('qrPosition')}
+            options={[
+              { value: 'left', label: 'Kiri' },
+              { value: 'right', label: 'Kanan' },
+            ]}
+          />
+        </div>
+      )}
+
+      <div className={qr.showQr ? '' : 'mt-3'}>
+        <Check
+          label="Tampilkan teks link di bagian bawah label"
+          checked={qr.showLinkText}
+          onChange={set('showLinkText')}
+        />
+      </div>
+      {qr.showLinkText && (
+        <div className="mt-3 ml-6 grid grid-cols-2 gap-3">
+          <NumberField
+            label="Ukuran huruf link (maksimum)"
+            value={qr.linkTextSize}
+            onChange={set('linkTextSize')}
+            step={0.5}
+            min={4}
+            max={10}
+            suffix="pt"
+            hint="Untuk yang tidak bisa memindai QR. Tanpa https:// agar ringkas."
+          />
+        </div>
+      )}
+
+      <p className="mt-4 text-[11px] leading-snug text-stone-400">
+        Pindai QR hasil uji cetak dengan ponsel sebelum mencetak semua label.
+      </p>
+    </Card>
+  )
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
+      <input type="checkbox" className="size-4 accent-teal-700" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      {label}
+    </label>
   )
 }
 

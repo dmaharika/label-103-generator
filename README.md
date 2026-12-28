@@ -21,11 +21,14 @@ Bapak Dr. Hendra Wijaya\Kepala Dinas Pendidikan | Bogor
    Bogor
 ```
 
+Untuk tamu yang punya link undangan digital (kolom **Link**, opsional), label bisa diberi **QR code** di samping teks dan **teks link kecil** di bagian bawah, untuk yang tidak bisa memindai QR. Tamu tanpa link tetap dicetak seperti biasa.
+
 ## Fitur
 
 - Unduh format Excel (`Nama`, `Lokasi`), isi, lalu unggah kembali (.xlsx, .xls, .csv)
 - Input atau edit manual: satu nama per baris, lokasi setelah `|` (bisa juga tempel dua kolom dari Excel), `\` untuk pindah baris di dalam label
 - Pratinjau per lembar yang sama persis dengan PDF
+- Kolom Link opsional: QR code (kiri/kanan, ukuran bisa diatur) dan teks link kecil di bawah label, hanya untuk tamu yang punya link. Link dikenali otomatis, jadi `Nama | Link` tanpa lokasi juga bisa
 - Teks panjang otomatis dipecah jadi 2 baris dan diperkecil agar muat
 - Ukuran kertas, margin, jarak antar label, dan kalibrasi geser printer bisa diatur (tersimpan di browser)
 - Mulai cetak dari label ke-N, untuk lembar yang sebagian sudah terpakai
@@ -42,7 +45,7 @@ npm run lint
 npm run build    # hasil di dist/
 ```
 
-Teknologi: Vite + React + TypeScript, Tailwind CSS, [pdf-lib](https://pdf-lib.js.org/) untuk PDF, [SheetJS](https://sheetjs.com/) untuk Excel.
+Teknologi: Vite + React + TypeScript, Tailwind CSS, [pdf-lib](https://pdf-lib.js.org/) untuk PDF, [SheetJS](https://sheetjs.com/) untuk Excel, [qrcode](https://github.com/soldair/node-qrcode) untuk QR code.
 
 ## Struktur
 
@@ -50,7 +53,8 @@ Teknologi: Vite + React + TypeScript, Tailwind CSS, [pdf-lib](https://pdf-lib.js
 |---|---|
 | `src/lib/settings.ts` | Ukuran default kertas 103, simpan/muat pengaturan, validasi |
 | `src/lib/guests.ts` | Baca Excel/CSV/teks, buat file format Excel |
-| `src/lib/layout.ts` | Posisi label per lembar dan penyesuaian ukuran teks |
+| `src/lib/layout.ts` | Posisi label per lembar, QR code, teks link, dan penyesuaian ukuran teks |
+| `src/lib/qr.ts` | QR code sebagai path vektor |
 | `src/lib/pdf.ts` | Pembuatan PDF dan metrik font untuk pratinjau |
 | `src/components/` | Komponen tampilan |
 

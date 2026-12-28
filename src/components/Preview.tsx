@@ -57,6 +57,14 @@ export function SheetPreview({ page, settings, pageIndex, startSlot, onSlotClick
                 strokeWidth={0.3}
               />
             )}
+            {label?.qr && (
+              <path
+                d={label.qr.path}
+                transform={`translate(${label.qr.x} ${label.qr.y}) scale(${label.qr.size / label.qr.modules})`}
+                fill="#1c1917"
+                shapeRendering="crispEdges"
+              />
+            )}
             {label?.lines.map((line, i) => (
               <text
                 key={i}

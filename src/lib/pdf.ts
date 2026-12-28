@@ -81,6 +81,15 @@ function drawPages(doc: PDFDocument, pages: Page[], settings: Settings, fonts: F
     const page = doc.addPage([pageW, pageH])
     if (outlines) drawOutlines(page, settings)
     for (const label of pageData.labels) {
+      if (label.qr) {
+        // Path SVG: titik asal di kiri-atas QR, sumbu y ke bawah (dibalik otomatis oleh pdf-lib).
+        page.drawSvgPath(label.qr.path, {
+          x: label.qr.x * PT_PER_MM,
+          y: pageH - label.qr.y * PT_PER_MM,
+          scale: (label.qr.size * PT_PER_MM) / label.qr.modules,
+          color: textColor,
+        })
+      }
       for (const line of label.lines) {
         page.drawText(line.text, {
           x: line.x * PT_PER_MM,
@@ -123,8 +132,13 @@ export async function generatePdf(guests: Guest[], settings: Settings, options: 
 
 /** Satu lembar penuh berisi garis label dan contoh teks, untuk mengecek posisi sebelum memakai kertas label. */
 export async function generateTestPdf(settings: Settings): Promise<Uint8Array> {
-  const sample: Guest = { name: 'Bapak Contoh Nama Tamu & Keluarga', location: '' }
-  const guests = Array.from({ length: labelsPerSheet(settings.paper) }, () => sample)
+  const sample: Guest = { name: 'Bapak Contoh Nama Tamu & Keluarga', location: '', link: '' }
+  const withLink: Guest = { ...sample, link: 'https://undangan.example.com/ahmad-siti?to=Bapak+Contoh+Nama+Tamu' }
+  const useLinks = settings.qr.showQr || settings.qr.showLinkText
+  // Selang-seling dengan dan tanpa link agar kedua tampilan bisa dicek (termasuk memindai QR).
+  const guests = Array.from({ length: labelsPerSheet(settings.paper) }, (_, i) =>
+    useLinks && i % 2 === 0 ? withLink : sample,
+  )
   const doc = await PDFDocument.create()
   doc.setTitle('Uji Cetak Label 103')
   const fonts = await embedFonts(doc, settings.text.fontFamily)
