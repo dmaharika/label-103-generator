@@ -192,6 +192,26 @@ describe('layoutPages', () => {
     }
   })
 
+  it('teks link bisa rata kiri, tengah, atau kanan', async () => {
+    const metrics = await getMetrics('sans')
+    const pad = DEFAULT_SETTINGS.text.padding
+    const linkLine = (linkTextAlign: 'left' | 'center' | 'right') => {
+      const settings: Settings = { ...DEFAULT_SETTINGS, qr: { ...DEFAULT_SETTINGS.qr, showLinkText: true, linkTextAlign } }
+      const label = layoutPages([g('Bapak Ahmad', '', LINK)], settings, metrics)[0].labels[0]
+      return { line: label.lines.at(-1)!, label }
+    }
+    const left = linkLine('left')
+    expect(left.line.align).toBe('left')
+    expect(left.line.x).toBeCloseTo(left.label.x + pad)
+    const right = linkLine('right')
+    expect(right.line.x + right.line.width).toBeCloseTo(right.label.x + right.label.width - pad)
+    expect(right.line.anchorX).toBeCloseTo(right.label.x + right.label.width - pad)
+    const center = linkLine('center')
+    expect(center.line.x + center.line.width / 2).toBeCloseTo(center.label.x + center.label.width / 2)
+    // Perataan teks nama tidak ikut berubah.
+    expect(right.label.lines[0].align).toBe('center')
+  })
+
   it('mengganti karakter yang tidak didukung font PDF', async () => {
     const metrics = await getMetrics('sans')
     expect(metrics.sanitize('Ibu Şükriye “Ani” 李')).toBe('Ibu Sükriye “Ani” ?')

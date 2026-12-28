@@ -241,6 +241,16 @@ export function QrPanel({ qr, onChange, linkCount, guestCount }: {
             suffix="pt"
             hint="Untuk yang tidak bisa memindai QR. Tanpa https:// agar ringkas."
           />
+          <Segmented
+            label="Perataan link"
+            value={qr.linkTextAlign}
+            onChange={set('linkTextAlign')}
+            options={[
+              { value: 'left', label: 'Kiri' },
+              { value: 'center', label: 'Tengah' },
+              { value: 'right', label: 'Kanan' },
+            ]}
+          />
         </div>
       )}
 

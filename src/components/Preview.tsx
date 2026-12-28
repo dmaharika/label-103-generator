@@ -2,6 +2,8 @@ import { PT_PER_MM, slotBox, type Page } from '../lib/layout'
 import { CSS_FONTS } from '../lib/pdf'
 import { labelsPerSheet, type Settings } from '../lib/settings'
 
+const ANCHOR = { left: 'start', center: 'middle', right: 'end' } as const
+
 export function SheetPreview({ page, settings, pageIndex, startSlot, onSlotClick }: {
   page: Page | undefined
   settings: Settings
@@ -68,9 +70,9 @@ export function SheetPreview({ page, settings, pageIndex, startSlot, onSlotClick
             {label?.lines.map((line, i) => (
               <text
                 key={i}
-                x={settings.text.align === 'center' ? line.centerX : line.x}
+                x={line.anchorX}
                 y={line.baselineY}
-                textAnchor={settings.text.align === 'center' ? 'middle' : 'start'}
+                textAnchor={ANCHOR[line.align]}
                 fontFamily={family}
                 fontSize={line.sizePt / PT_PER_MM}
                 fontWeight={line.bold ? 700 : 400}

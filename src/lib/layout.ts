@@ -1,6 +1,6 @@
 import { LINE_BREAK, linkLabel, linkUrl, type Guest } from './guests'
 import { qrShape } from './qr'
-import { labelsPerSheet, type Settings } from './settings'
+import { labelsPerSheet, type LinkAlign, type Settings } from './settings'
 
 export const PT_PER_MM = 72 / 25.4
 
@@ -16,12 +16,13 @@ export interface PlacedLine {
   text: string
   sizePt: number
   bold: boolean
-  /** Posisi dalam mm dari tepi kiri-atas kertas. */
+  /** Posisi tepi kiri teks dalam mm dari tepi kiri-atas kertas. */
   x: number
   baselineY: number
   width: number
-  /** Titik tengah horizontal label, untuk teks rata tengah. */
-  centerX: number
+  align: LinkAlign
+  /** Titik acuan horizontal sesuai perataan: tepi kiri, titik tengah, atau tepi kanan. */
+  anchorX: number
 }
 
 export interface PlacedQr {
@@ -185,7 +186,7 @@ export function layoutLabelText(
     const lineHeight = (fit.block.sizePt * LINK_LINE_SPACING) / PT_PER_MM
     const stripHeight = fit.block.lines.length * lineHeight
     content = { ...inner, height: Math.max(0, inner.height - stripHeight - LINK_GAP) }
-    linkLines.push(...placeBlocks([fit.block], inner, inner.y + inner.height - stripHeight, LINK_LINE_SPACING, settings, metrics))
+    linkLines.push(...placeBlocks([fit.block], inner, inner.y + inner.height - stripHeight, LINK_LINE_SPACING, q.linkTextAlign, metrics))
   }
 
   // 2. QR code di samping teks, sebesar mungkin sampai ukuran yang diatur.
@@ -255,7 +256,7 @@ function layoutTextBlock(
   const totalHeight = blockHeightMm(blocks, spacing)
   const overflow = !fits || totalHeight > rect.height + 0.01
   const top = rect.y + (rect.height - totalHeight) / 2
-  return { lines: placeBlocks(blocks, rect, top, spacing, settings, metrics), overflow }
+  return { lines: placeBlocks(blocks, rect, top, spacing, t.align, metrics), overflow }
 }
 
 /** Ubah blok teks menjadi baris-baris berposisi, dimulai dari `top`. */
@@ -264,19 +265,19 @@ function placeBlocks(
   rect: Rect,
   top: number,
   spacing: number,
-  settings: Settings,
+  align: LinkAlign,
   metrics: TextMetrics,
 ): PlacedLine[] {
-  const centerX = rect.x + rect.width / 2
+  const anchorX = align === 'left' ? rect.x : align === 'right' ? rect.x + rect.width : rect.x + rect.width / 2
   let cursor = top
   const lines: PlacedLine[] = []
   for (const block of blocks) {
     const lineHeight = (block.sizePt * spacing) / PT_PER_MM
     for (const text of block.lines) {
       const width = metrics.widthOf(text, block.sizePt, block.bold) / PT_PER_MM
-      const x = settings.text.align === 'center' ? centerX - width / 2 : rect.x
+      const x = align === 'left' ? anchorX : align === 'right' ? anchorX - width : anchorX - width / 2
       const baselineY = cursor + lineHeight / 2 + (block.sizePt * CAP_HEIGHT) / 2 / PT_PER_MM
-      lines.push({ text, sizePt: block.sizePt, bold: block.bold, x, baselineY, width, centerX })
+      lines.push({ text, sizePt: block.sizePt, bold: block.bold, x, baselineY, width, align, anchorX })
       cursor += lineHeight
     }
   }

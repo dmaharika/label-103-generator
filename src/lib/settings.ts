@@ -21,6 +21,7 @@ export interface PaperSettings {
 
 export type FontFamily = 'sans' | 'serif'
 export type TextAlign = 'center' | 'left'
+export type LinkAlign = 'left' | 'center' | 'right'
 /** Gaya baris setelah tanda \ di kolom nama: lebih kecil (mis. jabatan) atau sama seperti nama. */
 export type ExtraLineStyle = 'sub' | 'same'
 
@@ -52,6 +53,7 @@ export interface QrSettings {
   /** Teks link kecil di bagian bawah label, untuk yang tidak bisa memindai QR. */
   showLinkText: boolean
   linkTextSize: number
+  linkTextAlign: LinkAlign
 }
 
 export interface Settings {
@@ -101,6 +103,7 @@ export const DEFAULT_QR: QrSettings = {
   qrPosition: 'right',
   showLinkText: false,
   linkTextSize: 5.5,
+  linkTextAlign: 'center',
 }
 
 export const DEFAULT_SETTINGS: Settings = { paper: DEFAULT_PAPER, text: DEFAULT_TEXT, qr: DEFAULT_QR }
